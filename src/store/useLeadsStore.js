@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { getLeads, createLead, updateLead as updateLeadAPI, deleteLead as deleteLeadAPI } from '../utils/mysql';
+import { getLeads, createLead, updateLead as updateLeadAPI, deleteLead as deleteLeadAPI } from '../utils/supabase';
 import toast from 'react-hot-toast';
 import { useDailyMetricStore } from './useDailyMetricStore';
 

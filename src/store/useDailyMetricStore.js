@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { getMetrics, upsertMetric } from '../utils/mysql';
+import { getMetrics, upsertMetric } from '../utils/supabase';
 
 const STORAGE_KEY = 'crm_daily_metric';
 

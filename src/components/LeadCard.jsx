@@ -1,11 +1,10 @@
-import { Phone, DollarSign, Calendar, ExternalLink } from 'lucide-react';
+import { Phone, Calendar, ExternalLink } from 'lucide-react';
 import { getStatusSemaforo, getHorasAtraso } from '../store/useLeadsStore';
 
 const LeadCard = ({ lead, onClick }) => {
     const status = getStatusSemaforo(lead.next_action_date);
     const horasAtraso = Math.abs(getHorasAtraso(lead.next_action_date));
 
-    // Formatar moeda
     const formatarMoeda = (valor) => {
         return new Intl.NumberFormat('pt-BR', {
             style: 'currency',
@@ -14,7 +13,6 @@ const LeadCard = ({ lead, onClick }) => {
         }).format(valor);
     };
 
-    // Formatar data e hora
     const formatarDataHora = (dataStr) => {
         if (!dataStr) return 'Sem data';
         const data = new Date(dataStr);
@@ -27,16 +25,20 @@ const LeadCard = ({ lead, onClick }) => {
         return `${dia}/${mes} ${hora}:${min}`;
     };
 
-    // Estilos baseados no status (Smart Timing FUP)
+    const getInitials = (name) => {
+        if (!name) return '??';
+        return name.split(' ').map(w => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
+    };
+
     const getCardStyle = () => {
         const base = "glass-card p-3 mb-2 flex flex-col gap-2";
         switch (status) {
-            case 'critico': 
-                return `${base} border-red-500/30 bg-red-950/10`;
+            case 'critico':
+                return `${base} border-l-2 border-l-red-500`;
             case 'iminente':
-                return `${base} border-orange-500/20 bg-orange-950/10`;
+                return `${base} border-l-2 border-l-amber-500`;
             case 'hoje':
-                return `${base} border-yellow-500/20 bg-yellow-950/10`;
+                return `${base} border-l-2 border-l-yellow-500`;
             default:
                 return base;
         }
@@ -45,52 +47,64 @@ const LeadCard = ({ lead, onClick }) => {
     const getStatusIndicator = () => {
         switch (status) {
             case 'critico':
-                return <span className="led-badge"><div className="led led-red" /> ATRASADO {horasAtraso}H</span>;
+                return <span className="led-badge text-red-600"><div className="led led-red" /> ATRASADO {horasAtraso}H</span>;
             case 'iminente':
-                return <span className="led-badge"><div className="led led-orange" /> IMINENTE</span>;
+                return <span className="led-badge text-amber-600"><div className="led led-orange" /> IMINENTE</span>;
             case 'hoje':
-                return <span className="led-badge"><div className="led led-yellow" /> HOJE</span>;
+                return <span className="led-badge text-yellow-700"><div className="led led-yellow" /> HOJE</span>;
             default:
-                return <span className="led-badge"><div className="led led-blue" /> FILA</span>;
+                return <span className="led-badge text-blue-600"><div className="led led-blue" /> FILA</span>;
+        }
+    };
+
+    const getInitialsColor = () => {
+        switch (status) {
+            case 'critico': return 'bg-red-50 text-red-600 border-red-200';
+            case 'iminente': return 'bg-amber-50 text-amber-600 border-amber-200';
+            case 'hoje': return 'bg-yellow-50 text-yellow-700 border-yellow-200';
+            default: return 'bg-blue-50 text-blue-600 border-blue-200';
         }
     };
 
     return (
         <div className={getCardStyle()} onClick={onClick}>
-            {/* Top Row: Meta Info */}
-            <div className="flex justify-between items-center mb-0.5">
-                {getStatusIndicator()}
+            {/* Top Row: Avatar + Info + Value */}
+            <div className="flex items-start gap-2.5">
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-[10px] font-bold border flex-shrink-0 ${getInitialsColor()}`}>
+                    {getInitials(lead.nomeEmpresa)}
+                </div>
+                <div className="flex-1 min-w-0">
+                    <h4 className="text-slate-800 font-medium text-[13px] leading-tight truncate">
+                        {lead.nomeDecissor || 'Sem nome'}
+                    </h4>
+                    <p className="text-slate-400 text-[11px] truncate">
+                        {lead.nomeEmpresa || 'Sem empresa'}
+                    </p>
+                </div>
                 {lead.valorEstimado > 0 && (
-                    <span className="text-emerald-400 font-bold text-[11px] data-mono">
+                    <span className="text-emerald-600 font-semibold text-[11px] data-mono flex-shrink-0">
                         {formatarMoeda(lead.valorEstimado)}
                     </span>
                 )}
             </div>
 
-            {/* Main Content: Info Header */}
-            <div className="mb-1">
-                <h4 className="text-slate-100 font-medium text-[13px] leading-tight truncate tracking-tight">
-                    {lead.nomeDecissor || 'Sem nome'}
-                </h4>
-                <p className="text-slate-500 text-[11px] truncate flex items-center gap-1">
-                    {lead.nomeEmpresa || 'Sem empresa'}
-                </p>
-            </div>
-
-            {/* Bottom Row: Date & Actions */}
-            <div className="flex items-center justify-between mt-auto pt-2 border-t border-white/[0.03]">
-                <div className={`flex items-center gap-1.5 text-[11px] font-medium tracking-tight data-mono ${
-                    status === 'critico' ? 'text-red-400' :
-                    status === 'iminente' ? 'text-orange-400' :
-                    'text-slate-400'
-                }`}>
-                    <Calendar className="w-3 h-3 opacity-60" />
-                    {formatarDataHora(lead.next_action_date)}
+            {/* Bottom Row: Status + Date + Actions */}
+            <div className="flex items-center justify-between mt-auto pt-2 border-t border-slate-100">
+                <div className="flex items-center gap-2">
+                    {getStatusIndicator()}
                 </div>
 
-                <div className="flex gap-2">
-                    {lead.celular && <Phone className="w-3 h-3 text-slate-500 hover:text-white transition-colors" />}
-                    {lead.linkedDemo && <ExternalLink className="w-3 h-3 text-slate-500 hover:text-white transition-colors" />}
+                <div className="flex items-center gap-2">
+                    <div className={`flex items-center gap-1 text-[10px] data-mono ${
+                        status === 'critico' ? 'text-red-500' :
+                        status === 'iminente' ? 'text-amber-500' :
+                        'text-slate-400'
+                    }`}>
+                        <Calendar className="w-3 h-3" />
+                        {formatarDataHora(lead.next_action_date)}
+                    </div>
+                    {lead.celular && <Phone className="w-3 h-3 text-slate-300 hover:text-slate-500 transition-colors" />}
+                    {lead.linkedDemo && <ExternalLink className="w-3 h-3 text-slate-300 hover:text-slate-500 transition-colors" />}
                 </div>
             </div>
         </div>

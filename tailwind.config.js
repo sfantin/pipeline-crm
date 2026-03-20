@@ -6,14 +6,10 @@ export default {
   ],
   theme: {
     extend: {
-      colors: {
-        slate: {
-          950: '#030712',
-        },
-      },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['IBM Plex Mono', 'monospace'],
+        sans: ['DM Sans', 'system-ui', 'sans-serif'],
+        heading: ['Space Grotesk', 'sans-serif'],
+        mono: ['Space Grotesk', 'JetBrains Mono', 'monospace'],
       },
     },
   },

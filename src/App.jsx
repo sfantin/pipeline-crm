@@ -3,7 +3,7 @@ import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-do
 import { Toaster } from 'react-hot-toast';
 import { Plus, LayoutDashboard, List, Kanban as KanbanIcon, Settings } from 'lucide-react';
 import { useLeadsStore } from './store/useLeadsStore';
-import { testConnection, initDatabase } from './utils/mysql';
+import { testConnection, initDatabase } from './utils/supabase';
 import DashboardPage from './pages/DashboardPage';
 import KanbanPage from './pages/KanbanPage';
 import LeadsListPage from './pages/LeadsListPage';
@@ -19,17 +19,13 @@ function AppContent() {
   const leads = useLeadsStore((state) => state.leads);
 
   useEffect(() => {
-    // Inicializar MySQL e carregar dados
     const initApp = async () => {
       try {
-        // Testar conexão e inicializar tabelas
         const connected = await testConnection();
         if (connected) {
           await initDatabase();
-          // Carregar dados do MySQL
           await carregarDoStorage();
         } else {
-          // Tentar carregar do cache local
           carregarDoStorage();
         }
       } catch (error) {
@@ -40,10 +36,9 @@ function AppContent() {
 
     initApp();
 
-    // Atualizar dias sem contato periodicamente
     const interval = setInterval(() => {
       atualizarDiasSemContato();
-    }, 1000 * 60 * 60); // A cada hora
+    }, 1000 * 60 * 60);
 
     return () => clearInterval(interval);
   }, []);
@@ -67,16 +62,16 @@ function AppContent() {
   };
 
   return (
-    <div className="min-h-screen bg-black flex font-sans selection:bg-white/20 text-slate-200">
-      {/* Sidebar - Precision Glass */}
-      <aside className="sidebar-compact bg-[#050505] border-r border-white/5 flex flex-col z-20">
-        <div className="p-5 border-b border-white/[0.03] flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center border border-white/10 shadow-[0_0_15px_rgba(255,255,255,0.02)]">
-             <span className="text-white font-black text-xs">PC</span>
+    <div className="min-h-screen bg-[#F8FAFC] flex font-sans text-slate-800">
+      {/* Sidebar */}
+      <aside className="sidebar-compact bg-white border-r border-slate-200 flex flex-col z-20">
+        <div className="p-5 border-b border-slate-200 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
+             <span className="text-white font-bold text-xs">PC</span>
           </div>
           <div>
-            <h1 className="text-sm font-semibold text-white tracking-tight">Pipeline</h1>
-            <p className="text-[10px] text-slate-500 font-medium uppercase tracking-widest leading-none mt-0.5">CRM</p>
+            <h1 className="text-sm font-heading font-semibold text-slate-900 tracking-tight">Pipeline</h1>
+            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-widest leading-none mt-0.5">CRM</p>
           </div>
         </div>
 
@@ -85,9 +80,9 @@ function AppContent() {
             <li>
               <Link
                 to="/dashboard"
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-bold transition-all ${location.pathname === '/dashboard' || location.pathname === '/'
-                  ? 'bg-red-600/10 text-red-500 shadow-[inset_0_0_0_1px_rgba(239,68,68,0.2)]'
-                  : 'text-slate-400 hover:bg-white/5 hover:text-slate-100'
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold transition-all ${location.pathname === '/dashboard' || location.pathname === '/'
+                  ? 'bg-blue-50 text-blue-600 shadow-[inset_0_0_0_1px_rgba(37,99,235,0.2)]'
+                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
                   }`}
               >
                 <LayoutDashboard className="w-4 h-4" />
@@ -97,9 +92,9 @@ function AppContent() {
             <li>
               <Link
                 to="/kanban"
-                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-bold transition-all ${location.pathname === '/kanban'
-                  ? 'bg-red-600/10 text-red-500 shadow-[inset_0_0_0_1px_rgba(239,68,68,0.2)]'
-                  : 'text-slate-400 hover:bg-white/5 hover:text-slate-100'
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold transition-all ${location.pathname === '/kanban'
+                  ? 'bg-blue-50 text-blue-600 shadow-[inset_0_0_0_1px_rgba(37,99,235,0.2)]'
+                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
                   }`}
               >
                 <KanbanIcon className="w-4 h-4" />
@@ -110,8 +105,8 @@ function AppContent() {
               <Link
                 to="/leads"
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold transition-all ${location.pathname === '/leads'
-                  ? 'bg-white/10 text-white shadow-[0_2px_10px_rgba(0,0,0,0.2)]'
-                  : 'text-slate-400 hover:bg-white/5 hover:text-slate-100'
+                  ? 'bg-blue-50 text-blue-600 shadow-[inset_0_0_0_1px_rgba(37,99,235,0.2)]'
+                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'
                   }`}
               >
                 <List className="w-4 h-4" />
@@ -121,8 +116,8 @@ function AppContent() {
           </ul>
         </nav>
 
-        <div className="p-4 border-t border-white/[0.03]">
-          <button className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-white/5 hover:text-slate-100 transition-colors">
+        <div className="p-4 border-t border-slate-200">
+          <button className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-colors">
             <Settings className="w-5 h-5" />
             Configurações
           </button>
@@ -131,28 +126,26 @@ function AppContent() {
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col min-w-0 relative z-0 h-screen overflow-hidden">
-        {/* Minimalist Top Header */}
-        <header className="h-14 glass border-b border-white/[0.03] flex items-center justify-between px-6 flex-shrink-0 z-20">
+        {/* Top Header */}
+        <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-6 flex-shrink-0 z-20">
             <div className="flex items-center gap-4">
-                {/* Breadcrumbs utilitários */}
-                <div className="text-slate-500 text-[11px] font-medium tracking-wide flex items-center gap-2">
+                <div className="text-slate-400 text-[12px] font-medium tracking-wide flex items-center gap-2">
                     <span>Workspace</span>
-                    <span className="text-slate-600">/</span>
-                    <span className="text-slate-200">Visão Geral</span>
+                    <span className="text-slate-300">/</span>
+                    <span className="text-slate-700">{getPageTitle()}</span>
                 </div>
             </div>
-            
+
             <div className="flex items-center gap-4">
                 <button onClick={handleNovoLead} className="btn-primary">
                   <Plus className="w-4 h-4" />
                   Gerar Lead
                 </button>
-                <span className="text-[10px] text-slate-500 font-bold uppercase tracking-widest data-mono bg-white/5 px-2 py-1 rounded-md">{leads.length} OPERAÇÕES ATIVAS</span>
+                <span className="text-[11px] text-slate-500 font-semibold uppercase tracking-wider data-mono bg-slate-100 px-3 py-1.5 rounded-md border border-slate-200">{leads.length} LEADS ATIVOS</span>
             </div>
         </header>
 
-        <div className="flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar relative">
-            <div className="absolute inset-0 bg-gradient-to-b from-white/[0.02] to-transparent pointer-events-none h-32" />
+        <div className="flex-1 overflow-x-hidden overflow-y-auto relative">
             <div className="main-container max-w-[1600px] mx-auto h-full animate-entrance">
               <Routes>
                 <Route path="/" element={<DashboardPage />} />
@@ -199,20 +192,22 @@ function AppContent() {
         toastOptions={{
           duration: 3000,
           style: {
-            background: '#1e293b',
-            color: '#f1f5f9',
-            border: '1px solid #334155',
+            background: '#FFFFFF',
+            color: '#0F172A',
+            border: '1px solid #E2E8F0',
+            borderRadius: '10px',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
           },
           success: {
             iconTheme: {
-              primary: '#10b981',
-              secondary: '#f1f5f9',
+              primary: '#059669',
+              secondary: '#FFFFFF',
             },
           },
           error: {
             iconTheme: {
-              primary: '#ef4444',
-              secondary: '#f1f5f9',
+              primary: '#EF4444',
+              secondary: '#FFFFFF',
             },
           },
         }}

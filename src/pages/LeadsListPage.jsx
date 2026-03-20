@@ -11,16 +11,12 @@ const LeadsListPage = () => {
     const moveLead = useLeadsStore((state) => state.moveLead);
     const deleteLead = useLeadsStore((state) => state.deleteLead);
 
-    // Garantir que os dados estejam carregados
     useEffect(() => {
-        console.log('📋 LeadsListPage montada. Total de leads:', leads.length);
         if (leads.length === 0 && !loading) {
-            console.log('⚠️ Nenhum lead encontrado, forçando recarga...');
             carregarDoStorage();
         }
     }, []);
 
-    // Filtros e ordenação
     const [busca, setBusca] = useState('');
     const [filtroColuna, setFiltroColuna] = useState('Todos');
     const [filtroNicho, setFiltroNicho] = useState('Todos');
@@ -28,18 +24,14 @@ const LeadsListPage = () => {
     const [ordenacao, setOrdenacao] = useState('ultimoContato');
     const [apenasUrgentes, setApenasUrgentes] = useState(false);
 
-    // Modal
     const [leadSelecionado, setLeadSelecionado] = useState(null);
     const [modalAberto, setModalAberto] = useState(false);
 
-    // Bulk actions
     const [selecionados, setSelecionados] = useState([]);
 
-    // Leads filtrados e ordenados
     const leadsFiltrados = useMemo(() => {
         let resultado = [...leads];
 
-        // Busca
         if (busca) {
             const b = busca.toLowerCase();
             resultado = resultado.filter(
@@ -50,27 +42,22 @@ const LeadsListPage = () => {
             );
         }
 
-        // Filtro por coluna
         if (filtroColuna !== 'Todos') {
             resultado = resultado.filter((lead) => lead.colunaAtual === filtroColuna);
         }
 
-        // Filtro por nicho
         if (filtroNicho !== 'Todos') {
             resultado = resultado.filter((lead) => lead.nicho === filtroNicho);
         }
 
-        // Filtro por urgência
         if (filtroUrgencia !== 'Todos') {
             resultado = resultado.filter((lead) => lead.statusFollowup === filtroUrgencia);
         }
 
-        // Apenas urgentes
         if (apenasUrgentes) {
             resultado = resultado.filter((lead) => lead.statusFollowup === 'urgente');
         }
 
-        // Ordenação
         resultado.sort((a, b) => {
             switch (ordenacao) {
                 case 'ultimoContato':
@@ -89,7 +76,6 @@ const LeadsListPage = () => {
         return resultado;
     }, [leads, busca, filtroColuna, filtroNicho, filtroUrgencia, apenasUrgentes, ordenacao]);
 
-    // Handlers
     const handleEditarLead = (lead) => {
         setLeadSelecionado(lead);
         setModalAberto(true);
@@ -167,13 +153,13 @@ const LeadsListPage = () => {
     const getBadgeColor = (status) => {
         switch (status) {
             case 'urgente':
-                return 'bg-red-500/20 text-red-400 border-red-500/30';
+                return 'bg-red-50 text-red-600 border-red-200';
             case 'normal':
-                return 'bg-amber-500/20 text-amber-400 border-amber-500/30';
+                return 'bg-amber-50 text-amber-600 border-amber-200';
             case 'ok':
-                return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
+                return 'bg-emerald-50 text-emerald-600 border-emerald-200';
             default:
-                return 'bg-slate-500/20 text-slate-400 border-slate-500/30';
+                return 'bg-slate-50 text-slate-500 border-slate-200';
         }
     };
 
@@ -181,17 +167,16 @@ const LeadsListPage = () => {
         <div className="space-y-6">
             {/* Header */}
             <div>
-                <h2 className="text-sm text-slate-400 uppercase tracking-wide">Leads Cadastrados</h2>
-                <p className="text-slate-500 text-sm mt-1">
+                <h2 className="text-lg font-heading font-bold text-slate-900">Leads Cadastrados</h2>
+                <p className="text-slate-400 text-sm mt-1">
                     {loading ? 'Carregando...' : `${leadsFiltrados.length} leads encontrados`}
                 </p>
             </div>
 
             {/* Topbar de Controle */}
             <div className="card p-4 space-y-4">
-                {/* Busca */}
                 <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                     <input
                         type="text"
                         placeholder="Buscar por nome, empresa, celular..."
@@ -201,7 +186,6 @@ const LeadsListPage = () => {
                     />
                 </div>
 
-                {/* Filtros e Ordenação */}
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
                     <select value={filtroColuna} onChange={(e) => setFiltroColuna(e.target.value)} className="input-field">
                         <option value="Todos">Todos os Status</option>
@@ -229,26 +213,26 @@ const LeadsListPage = () => {
                     </select>
 
                     <select value={ordenacao} onChange={(e) => setOrdenacao(e.target.value)} className="input-field">
-                        <option value="ultimoContato">Último Contato ↓</option>
-                        <option value="diasSemContato">Dias sem Contato ↓</option>
-                        <option value="valor">Valor ↓</option>
-                        <option value="nome">Nome ↑</option>
+                        <option value="ultimoContato">Último Contato</option>
+                        <option value="diasSemContato">Dias sem Contato</option>
+                        <option value="valor">Valor</option>
+                        <option value="nome">Nome</option>
                     </select>
 
                     <button
                         onClick={() => setApenasUrgentes(!apenasUrgentes)}
-                        className={`btn-secondary ${apenasUrgentes ? 'bg-red-600 text-white border-red-600' : ''}`}
+                        className={`btn-secondary ${apenasUrgentes ? 'bg-red-50 text-red-600 border-red-200' : ''}`}
                     >
-                        {apenasUrgentes ? '🔴 Urgentes' : 'Ver Urgentes'}
+                        {apenasUrgentes ? 'Urgentes' : 'Ver Urgentes'}
                     </button>
                 </div>
             </div>
 
             {/* Bulk Actions */}
             {selecionados.length > 0 && (
-                <div className="card p-4 bg-slate-800 border-red-600">
+                <div className="card p-4 border-blue-200 bg-blue-50">
                     <div className="flex items-center justify-between">
-                        <span className="text-slate-100 font-medium">{selecionados.length} leads selecionados</span>
+                        <span className="text-slate-700 font-medium text-sm">{selecionados.length} leads selecionados</span>
                         <div className="flex gap-3">
                             <select
                                 onChange={(e) => {
@@ -280,33 +264,33 @@ const LeadsListPage = () => {
             <div className="card overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full">
-                        <thead className="bg-slate-900 border-b border-slate-700">
+                        <thead className="bg-slate-50 border-b border-slate-200">
                             <tr>
                                 <th className="p-4 text-left">
                                     <input
                                         type="checkbox"
                                         checked={selecionados.length === leadsFiltrados.length && leadsFiltrados.length > 0}
                                         onChange={handleSelecionarTodos}
-                                        className="w-4 h-4 text-red-600 bg-slate-900 border-slate-600 rounded"
+                                        className="w-4 h-4 text-blue-600 bg-white border-slate-300 rounded"
                                     />
                                 </th>
-                                <th className="p-4 text-left text-slate-300 text-sm font-semibold">Nome</th>
-                                <th className="p-4 text-left text-slate-300 text-sm font-semibold">Empresa</th>
-                                <th className="p-4 text-left text-slate-300 text-sm font-semibold">Celular</th>
-                                <th className="p-4 text-left text-slate-300 text-sm font-semibold">Nicho</th>
-                                <th className="p-4 text-left text-slate-300 text-sm font-semibold">Status</th>
-                                <th className="p-4 text-left text-slate-300 text-sm font-semibold">Valor</th>
-                                <th className="p-4 text-left text-slate-300 text-sm font-semibold">Dias s/ Contato</th>
-                                <th className="p-4 text-left text-slate-300 text-sm font-semibold">Último Contato</th>
-                                <th className="p-4 text-left text-slate-300 text-sm font-semibold">Demo</th>
-                                <th className="p-4 text-left text-slate-300 text-sm font-semibold">Ações</th>
+                                <th className="p-4 text-left text-slate-500 text-xs font-semibold uppercase tracking-wider">Nome</th>
+                                <th className="p-4 text-left text-slate-500 text-xs font-semibold uppercase tracking-wider">Empresa</th>
+                                <th className="p-4 text-left text-slate-500 text-xs font-semibold uppercase tracking-wider">Celular</th>
+                                <th className="p-4 text-left text-slate-500 text-xs font-semibold uppercase tracking-wider">Nicho</th>
+                                <th className="p-4 text-left text-slate-500 text-xs font-semibold uppercase tracking-wider">Status</th>
+                                <th className="p-4 text-left text-slate-500 text-xs font-semibold uppercase tracking-wider">Valor</th>
+                                <th className="p-4 text-left text-slate-500 text-xs font-semibold uppercase tracking-wider">Dias s/ Contato</th>
+                                <th className="p-4 text-left text-slate-500 text-xs font-semibold uppercase tracking-wider">Último Contato</th>
+                                <th className="p-4 text-left text-slate-500 text-xs font-semibold uppercase tracking-wider">Demo</th>
+                                <th className="p-4 text-left text-slate-500 text-xs font-semibold uppercase tracking-wider">Ações</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-700">
+                        <tbody className="divide-y divide-slate-100">
                             {leadsFiltrados.map((lead) => (
                                 <tr
                                     key={lead.id}
-                                    className={`hover:bg-slate-800/50 transition-colors ${lead.statusFollowup === 'urgente' ? 'bg-red-950/20' : ''
+                                    className={`hover:bg-slate-50 transition-colors ${lead.statusFollowup === 'urgente' ? 'bg-red-50/50' : ''
                                         }`}
                                 >
                                     <td className="p-4">
@@ -314,18 +298,18 @@ const LeadsListPage = () => {
                                             type="checkbox"
                                             checked={selecionados.includes(lead.id)}
                                             onChange={() => handleToggleSelecionado(lead.id)}
-                                            className="w-4 h-4 text-red-600 bg-slate-900 border-slate-600 rounded"
+                                            className="w-4 h-4 text-blue-600 bg-white border-slate-300 rounded"
                                         />
                                     </td>
-                                    <td className="p-4 text-slate-100 font-medium">{lead.nomeDecissor}</td>
-                                    <td className="p-4 text-slate-300">{lead.nomeEmpresa}</td>
+                                    <td className="p-4 text-slate-800 font-medium text-sm">{lead.nomeDecissor}</td>
+                                    <td className="p-4 text-slate-500 text-sm">{lead.nomeEmpresa}</td>
                                     <td className="p-4">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-slate-300 font-mono text-sm">{lead.celular}</span>
+                                            <span className="text-slate-600 data-mono text-sm">{lead.celular}</span>
                                             {lead.celular && (
                                                 <button
                                                     onClick={() => handleWhatsApp(lead.celular, lead.nomeDecissor)}
-                                                    className="text-emerald-500 hover:text-emerald-400"
+                                                    className="text-emerald-500 hover:text-emerald-600"
                                                     title="WhatsApp"
                                                 >
                                                     <MessageCircle className="w-4 h-4" />
@@ -334,14 +318,14 @@ const LeadsListPage = () => {
                                         </div>
                                     </td>
                                     <td className="p-4">
-                                        <span className="badge bg-slate-700 text-slate-300">{lead.nicho || '-'}</span>
+                                        <span className="badge bg-slate-100 text-slate-600">{lead.nicho || '-'}</span>
                                     </td>
                                     <td className="p-4">
-                                        <span className="badge bg-slate-700 text-slate-300 text-xs">
+                                        <span className="badge bg-slate-100 text-slate-600 text-xs">
                                             {COLUNAS_CONFIG.find((c) => c.id === lead.colunaAtual)?.nome || lead.colunaAtual}
                                         </span>
                                     </td>
-                                    <td className="p-4 text-emerald-400 font-mono font-semibold">
+                                    <td className="p-4 text-emerald-600 data-mono font-semibold text-sm">
                                         R$ {(lead.valorEstimado || 0).toLocaleString('pt-BR')}
                                     </td>
                                     <td className="p-4">
@@ -349,7 +333,7 @@ const LeadsListPage = () => {
                                             {lead.diasSemContato || 0} dias
                                         </span>
                                     </td>
-                                    <td className="p-4 text-slate-400 text-sm">
+                                    <td className="p-4 text-slate-500 text-sm">
                                         {lead.dataUltimoContato
                                             ? new Date(lead.dataUltimoContato).toLocaleDateString('pt-BR')
                                             : '-'}
@@ -359,28 +343,28 @@ const LeadsListPage = () => {
                                             <div className="flex gap-1">
                                                 <button
                                                     onClick={() => window.open(lead.linkedDemo, '_blank')}
-                                                    className="text-blue-400 hover:text-blue-300"
+                                                    className="text-blue-500 hover:text-blue-600"
                                                     title="Abrir demo"
                                                 >
                                                     <ExternalLink className="w-4 h-4" />
                                                 </button>
                                                 <button
                                                     onClick={() => handleCopiarDemo(lead.linkedDemo)}
-                                                    className="text-slate-400 hover:text-slate-300"
+                                                    className="text-slate-400 hover:text-slate-600"
                                                     title="Copiar link"
                                                 >
                                                     <Copy className="w-4 h-4" />
                                                 </button>
                                             </div>
                                         ) : (
-                                            <span className="text-slate-600 text-sm">-</span>
+                                            <span className="text-slate-300 text-sm">-</span>
                                         )}
                                     </td>
                                     <td className="p-4">
                                         <div className="flex gap-2">
                                             <button
                                                 onClick={() => handleEditarLead(lead)}
-                                                className="text-slate-400 hover:text-slate-100"
+                                                className="text-slate-400 hover:text-slate-600 transition-colors"
                                                 title="Editar"
                                             >
                                                 <Edit className="w-4 h-4" />
@@ -390,7 +374,7 @@ const LeadsListPage = () => {
                                                     if (e.target.value) handleMoverLead(lead.id, e.target.value);
                                                     e.target.value = '';
                                                 }}
-                                                className="bg-slate-800 text-slate-300 border border-slate-600 rounded px-2 py-1 text-xs"
+                                                className="bg-white text-slate-600 border border-slate-200 rounded px-2 py-1 text-xs"
                                                 title="Mover para"
                                             >
                                                 <option value="">Mover</option>
@@ -408,15 +392,14 @@ const LeadsListPage = () => {
                     </table>
 
                     {leadsFiltrados.length === 0 && (
-                        <div className="p-12 text-center text-slate-500">
-                            <p className="text-lg">Nenhum lead encontrado</p>
+                        <div className="p-12 text-center text-slate-400">
+                            <p className="text-lg font-heading">Nenhum lead encontrado</p>
                             <p className="text-sm mt-2">Tente ajustar os filtros ou adicionar novos leads</p>
                         </div>
                     )}
                 </div>
             </div>
 
-            {/* Modal de Edição */}
             {modalAberto && leadSelecionado && (
                 <LeadModal lead={leadSelecionado} onClose={() => setModalAberto(false)} />
             )}
